@@ -20,7 +20,7 @@ class DashboardController extends Controller
                 ['Món ăn', Food::count(), 'admin.food.index', 'bg-yellow', 'ion-fork'],
                 ['Quán ăn', Place::count(), 'admin.place.index', 'bg-red', 'ion-location'],
                 ['Food tour', Tour::count(), 'admin.tour.index', 'bg-purple', 'ion-android-walk'],
-                ['Đánh giá chờ duyệt', Review::where('is_status', 0)->count(), 'admin.review.index', 'bg-orange', 'ion-star'],
+                ['Đánh giá', Review::count(), 'admin.review.index', 'bg-orange', 'ion-star'],
                 ['Đăng ký mới', PartnerRequest::where('is_status', 0)->count(), 'admin.partner-request.index', 'bg-navy', 'ion-email-unread'],
             ],
             'topFoods' => Food::orderByDesc('viewed')->limit(5)->get(),

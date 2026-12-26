@@ -31,17 +31,15 @@ class Place extends FoodMapModel
         return $this->hasMany(Review::class, 'place_id');
     }
 
-    // Lấy kèm số đánh giá đã duyệt và điểm trung bình
-    public function scopeWithRating($query)
+    public function scopeWithReviewCount($query)
     {
-        $approved = fn ($q) => $q->where('is_status', 1);
-        return $query->withCount(['reviews' => $approved])->withAvg(['reviews' => $approved], 'rating');
+        return $query->withCount(['reviews' => fn ($q) => $q->where('is_status', 1)]);
     }
 
     // Mọi thứ thẻ quán ăn cần hiển thị
     public function scopeForCard($query)
     {
-        return $query->withRating()->with(['area', 'destination', 'foods' => fn ($q) => $q->active()->whereNotNull('thumbnail')->ordered()]);
+        return $query->withReviewCount()->with(['area', 'destination', 'foods' => fn ($q) => $q->active()->whereNotNull('thumbnail')->ordered()]);
     }
 
     // Xếp quán gần toạ độ này lên trước, "distance" tính bằng km theo đường chim bay
@@ -58,9 +56,8 @@ class Place extends FoodMapModel
         return 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($this->title . ', ' . $this->address);
     }
 
-    public function getRatingTextAttribute()
+    public function getReviewTextAttribute()
     {
-        if (!$this->reviews_count) return 'Chưa có đánh giá';
-        return '★ ' . number_format($this->reviews_avg_rating, 1, ',', '.') . " ({$this->reviews_count} đánh giá)";
+        return $this->reviews_count ? "💬 {$this->reviews_count} đánh giá" : 'Chưa có đánh giá';
     }
 }

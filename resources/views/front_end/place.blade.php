@@ -15,7 +15,7 @@
    @if ($item->phone)<dt>Điện thoại</dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $item->phone) }}">{{ $item->phone }}</a></dd>@endif
    <dt>Giờ hoạt động</dt><dd>{{ $item->open_hours ?: 'Đang cập nhật' }}</dd>
    <dt>Giá tham khảo</dt><dd><span class="price">{{ $item->price_text }}</span></dd>
-   <dt>Đánh giá khách hàng</dt><dd><a href="#danh-gia">{{ $item->rating_text }}</a></dd>
+   <dt>Đánh giá khách hàng</dt><dd><a href="#danh-gia">{{ $item->review_text }}</a></dd>
    <dt>Điểm đến</dt><dd><a href="{{ route('destination', $item->destination->slug) }}">{{ $item->destination->title }}</a></dd>
   </dl>
   <a class="primary" href="{{ $item->direction_url }}" target="_blank" rel="noopener">Chỉ đường ↗</a>
@@ -28,7 +28,7 @@
  @endforeach
 </div></section>
 @endif
-@include('front_end.block.reviews')
+@include('front_end.block.reviews', ['places' => collect([$item])])
 @if ($more->isNotEmpty())
 <section><h2 class="sub-title">Món ngon khác nên thử ở {{ $item->destination->title }}</h2><div class="cards">
  @foreach ($more as $food)

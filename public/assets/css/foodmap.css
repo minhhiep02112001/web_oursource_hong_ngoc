@@ -50,12 +50,9 @@ footer{background:#102f28;color:#d7e1d9;padding:42px 0 25px}.foot{display:flex;j
 .hero .nearby-note{color:var(--lime)}
 .place-card{position:relative;cursor:default;display:flex;flex-direction:column}.place-card .food-body{flex:1;display:flex;flex-direction:column}.card-link:after{content:"";position:absolute;inset:0;border-radius:20px}
 .place-info{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.5;color:var(--muted)}.place-card .food-meta{margin-top:auto;padding-top:14px}
-.direction{position:relative;z-index:1;color:var(--orange);font-weight:800;white-space:nowrap}.stars{color:#b8561f;font-weight:750}
+.direction{position:relative;z-index:1;color:var(--orange);font-weight:800;white-space:nowrap}
 .map-hint{font-size:13px;color:var(--muted);margin:12px 0 0}
 .reviews{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:34px;align-items:start}.review{border-bottom:1px solid var(--line);padding:0 0 16px;margin:0 0 16px}.review small{display:block;color:var(--muted);margin-top:3px}.review p{white-space:pre-line;line-height:1.7;margin:8px 0 0;overflow-wrap:anywhere}
-.rate{border:0;padding:0;margin:0;min-width:0}.rate legend{font-size:13px;font-weight:700;padding:0}.rate-stars{display:inline-flex;flex-direction:row-reverse;margin-top:4px;position:relative}
-.form .rate-stars input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;bottom:0;left:50%}.form .rate-stars label{font-size:34px;line-height:1;padding:4px 5px;color:#d5d2c5;cursor:pointer}.rate-stars i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.form .rate-stars input:checked~label,.form .rate-stars label:hover,.form .rate-stars label:hover~label{color:var(--orange)}.rate-stars input:focus-visible+label{outline:3px solid var(--green);outline-offset:-2px;border-radius:8px}
 .about-photo{aspect-ratio:12/5}.about-grid{margin-top:26px}
 @media(min-width:851px){.stats-5{grid-template-columns:repeat(5,1fr)}}
 /* Menu 7 mục cần chỗ rộng, hẹp hơn thì gom vào nút ☰ */
@@ -63,3 +60,6 @@ footer{background:#102f28;color:#d7e1d9;padding:42px 0 25px}.foot{display:flex;j
 @media(max-width:1180px){.links{display:none}.menu{display:block}.navbtn{margin-left:auto}.links.open{display:grid;gap:0;position:absolute;top:100%;left:0;right:0;background:var(--cream);border-bottom:1px solid var(--line);padding:8px 20px 16px}.links.open a{padding:13px 0;border-bottom:1px solid var(--line)}}
 @media(max-width:850px){.reviews{grid-template-columns:1fr}}
 @media(max-width:560px){.about-photo{aspect-ratio:4/3}}
+.map-item span{display:block}
+.form select{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;color:var(--ink)}
+.food-body p.where{color:var(--green);font-weight:700;margin-top:8px}.review small a{text-decoration:underline}[hidden]{display:none!important}

@@ -4,10 +4,16 @@ namespace App\Models;
 
 class Review extends AbstractModel
 {
-    const STATUS = [0 => 'Chờ duyệt', 1 => 'Đang hiện', 2 => 'Đã ẩn'];
+    const STATUS = [1 => 'Đang hiện', 0 => 'Đang ẩn'];
 
     protected $table = 'st_reviews';
-    protected $fillable = ['place_id', 'name', 'rating', 'content', 'is_status'];
+    protected $fillable = ['place_id', 'name', 'content', 'is_status'];
+
+    // Đánh giá đang hiện, của quán đang hiện
+    public function scopeActive($query)
+    {
+        return $query->where('is_status', 1)->whereHas('place', fn ($q) => $q->active());
+    }
 
     public function place()
     {

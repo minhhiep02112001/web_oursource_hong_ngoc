@@ -21,17 +21,20 @@ class SampleReviewSeeder extends Seeder
         }
 
         $samples = [
-            [5, 'Món ra nhanh, còn nóng, nêm vừa miệng. Chỗ này là nơi khách kể về món đã gọi.'],
-            [4, 'Vị ổn, phần ăn vừa đủ. Chỗ này là nơi khách góp ý về giá và phần ăn.'],
-            [5, 'Dễ tìm, có chỗ để xe. Chỗ này là nơi khách kể về đường đi và chỗ ngồi.'],
-            [3, 'Giờ cao điểm hơi đông nên phải đợi. Chỗ này là nơi khách kể về thời gian phục vụ.'],
-            [4, 'Nước chấm hợp vị, rau tươi. Chỗ này là nơi khách nói về món ăn kèm.'],
+            'Mình gọi %s, món ra còn nóng. Khách sẽ kể về hương vị món ở đây.',
+            'Phần %s vừa đủ một người. Khách sẽ nói về giá và phần ăn ở đây.',
+            'Đi buổi sáng nên không phải đợi. Khách sẽ kể về giờ nên đến ở đây.',
+            'Tìm theo chỉ đường là tới. Khách sẽ kể về đường đi và chỗ để xe ở đây.',
+            'Đi cả nhà, gọi thêm %s để thử. Khách sẽ nói về không gian quán ở đây.',
+            'Cuối tuần đông hơn ngày thường. Khách sẽ kể về thời gian chờ ở đây.',
+            'Sẽ quay lại để ăn %s. Khách sẽ nêu cảm nhận chung ở đây.',
         ];
-        foreach (Place::doesntHave('reviews')->orderBy('id')->get() as $i => $place) {
-            for ($n = 0; $n < 2 + $i % 3; $n++) {
-                [$rating, $content] = $samples[($i + $n) % count($samples)];
-                $review = $place->reviews()->make(['name' => 'Khách mẫu ' . ($n + 1), 'rating' => $rating, 'content' => "[Đánh giá mẫu] $content", 'is_status' => 1]);
-                $review->created_at = now()->subDays($i + $n * 3);
+        foreach (Place::doesntHave('reviews')->with('foods')->orderBy('id')->get() as $i => $place) {
+            $food = $place->foods->first()->title ?? 'món của quán';
+            $count = 3 + $i % 5;
+            for ($n = 1; $n <= $count; $n++) {
+                $review = $place->reviews()->make(['name' => "Khách mẫu $n", 'content' => '[Đánh giá mẫu] ' . sprintf($samples[($i + $n) % count($samples)], $food), 'is_status' => 1]);
+                $review->created_at = now()->subDays(($count - $n) * 2 + 1);
                 $review->save();
             }
         }

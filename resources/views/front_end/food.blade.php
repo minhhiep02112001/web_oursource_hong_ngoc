@@ -16,16 +16,17 @@
    @if ($item->highlight)<dt>Đặc điểm</dt><dd>{{ $item->highlight }}</dd>@endif
    <dt>Điểm đến</dt><dd><a href="{{ route('destination', $item->destination->slug) }}">{{ $item->destination->title }}</a></dd>
   </dl>
-  <a class="primary" href="{{ $item->map_url }}" target="_blank" rel="noopener">Tìm trên bản đồ ↗</a>
+  @if ($places->isNotEmpty())<a class="primary" href="#co-so">Xem {{ $places->count() }} cơ sở bán ↓</a>@else<a class="primary" href="{{ $item->map_url }}" target="_blank" rel="noopener">Tìm trên bản đồ ↗</a>@endif
   <a class="outline" href="{{ route('tours') }}">Xem food tour</a>
  </aside>
 </div>
 @if ($places->isNotEmpty())
-<section><h2 class="sub-title">Ăn {{ $item->title }} ở đâu?</h2><div class="cards">
+<section id="co-so"><h2 class="sub-title">{{ $item->category->slug === \App\Models\FoodCategory::SPECIALTY ? 'Mua' : 'Ăn' }} {{ $item->title }} ở đâu?</h2><p class="lead" style="margin-top:0">{{ $places->count() }} cơ sở có bán, kèm địa chỉ, giá tham khảo và chỉ đường.</p><div class="cards">
  @foreach ($places as $place)
   @include('front_end.block.place_card')
  @endforeach
 </div></section>
+@include('front_end.block.reviews')
 @endif
 @if ($related->isNotEmpty())
 <section><h2 class="sub-title">Món khác nên thử</h2><div class="cards">

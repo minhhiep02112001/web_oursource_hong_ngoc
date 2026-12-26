@@ -61,9 +61,12 @@ class HomeController extends Controller
     public function food($slug)
     {
         $food = $this->detail(Food::with(['category', 'destination']), $slug);
+        $places = $food->places()->active()->forCard()->ordered()->get();
         return view('front_end.food', [
             'item' => $food,
-            'places' => $food->places()->active()->forCard()->ordered()->get(),
+            'places' => $places,
+            'reviews' => $this->latestReviews($places->pluck('id')),
+            'moreUrl' => route('reviews', ['mon' => $food->id]),
             'related' => ($food->category->slug === FoodCategory::SPECIALTY ? $this->specialtyQuery() : $this->dishes())->where('id', '<>', $food->id)
                 ->orderByRaw('category_id = ? desc, destination_id = ? desc', [$food->category_id, $food->destination_id])->ordered()->limit(3)->get(),
         ]);
@@ -91,8 +94,8 @@ class HomeController extends Controller
 
     public function place($slug)
     {
-        $place = $this->detail(Place::with(['area', 'destination'])->withRating(), $slug);
-        $foods = $place->foods()->active()->with(['category', 'destination'])->ordered()->get();
+        $place = $this->detail(Place::with(['area', 'destination'])->withReviewCount(), $slug);
+        $foods = $place->foods()->active()->forCard()->ordered()->get();
 
         return view('front_end.place', [
             'item' => $place,
@@ -100,27 +103,44 @@ class HomeController extends Controller
             // Món cùng điểm đến nhưng quán chưa ghi là có bán, thêm vào cho đủ 12 món gợi ý
             'more' => $this->dishes()->where('destination_id', $place->destination_id)->whereNotIn('id', $foods->pluck('id'))
                 ->orderByDesc('is_featured')->ordered()->limit(max(3, 12 - $foods->count()))->get(),
-            'reviews' => $place->reviews()->where('is_status', 1)->orderByDesc('id')->paginate(10),
+            'reviews' => $this->latestReviews([$place->id]),
+            'moreUrl' => route('reviews', ['quan' => $place->id]),
         ]);
     }
 
-    // Khách gửi đánh giá, quản trị duyệt xong mới hiện
-    public function reviewStore(Request $request, $slug)
+    // Nút "Xem thêm": 5 đánh giá tiếp theo, cũ hơn đánh giá cuối đang hiện (?truoc=id)
+    public function reviews(Request $request)
     {
-        $place = Place::active()->where('slug', $slug)->firstOrFail();
-        $back = route('place', $place->slug) . '#danh-gia';
+        $places = [(int) $this->text($request, 'quan')];
+        if ($food = (int) $this->text($request, 'mon')) {
+            $places = Food::active()->findOrFail($food)->places()->pluck('st_places.id');
+        }
+        $reviews = $this->latestReviews($places, (int) $this->text($request, 'truoc'));
+
+        return response()->json([
+            'html' => view('front_end.block.review_items', ['reviews' => $reviews->take(5), 'showPlace' => (bool) $food])->render(),
+            'more' => $reviews->count() > 5,
+        ]);
+    }
+
+    // Khách gửi đánh giá, hiện ngay. Quản trị ẩn hoặc xoá được ở mục Đánh giá
+    public function reviewStore(Request $request)
+    {
+        $back = strtok(url()->previous(route('places')), '#') . '#danh-gia';
 
         $validator = validator($request->all(), [
+            'place_id' => 'required|integer',
             'name' => 'required|string|max:100',
-            'rating' => 'required|integer|between:1,5',
-            'content' => 'required|string|min:10|max:1000',
-        ], ['rating.required' => 'Vui lòng chọn số sao.'], ['name' => 'tên của bạn', 'rating' => 'số sao', 'content' => 'nội dung đánh giá']);
+            'content' => 'required|string|max:1000',
+        ], [], ['place_id' => 'cơ sở', 'name' => 'tên của bạn', 'content' => 'nội dung đánh giá']);
         if ($validator->fails()) return redirect($back)->withErrors($validator)->withInput();
 
+        $input = $validator->validated();
+        $place = Place::active()->findOrFail($input['place_id']);
         // Ô "website" bị ẩn với người dùng, chỉ máy gửi spam mới điền
-        if (!$request->filled('website')) $place->reviews()->create($validator->validated() + ['is_status' => 0]);
+        if (!$request->filled('website')) $place->reviews()->create(['name' => $input['name'], 'content' => $input['content'], 'is_status' => 1]);
 
-        return redirect($back)->with('success', 'Cảm ơn bạn! Đánh giá sẽ hiện sau khi được duyệt.');
+        return redirect($back)->with('success', 'Cảm ơn bạn đã đánh giá!');
     }
 
     public function destinations()
@@ -140,7 +160,7 @@ class HomeController extends Controller
         return view('front_end.destination', [
             'item' => $item,
             'attractions' => $item->attractions()->active()->ordered()->get(),
-            'foods' => $item->foods()->active()->with(['category', 'destination'])->ordered()->limit(6)->get(),
+            'foods' => $item->foods()->active()->forCard()->ordered()->limit(6)->get(),
             'places' => $item->places()->active()->forCard()->ordered()->limit(6)->get(),
             'tours' => $item->tours()->active()->with('destination')->withCount('stops')->ordered()->limit(3)->get(),
         ]);
@@ -152,7 +172,7 @@ class HomeController extends Controller
         return view('front_end.attraction', [
             'item' => $item,
             'related' => Attraction::active()->where('destination_id', $item->destination_id)->where('id', '<>', $item->id)->ordered()->limit(3)->get(),
-            'foods' => Food::active()->with(['category', 'destination'])->where('destination_id', $item->destination_id)->ordered()->limit(3)->get(),
+            'foods' => Food::active()->forCard()->where('destination_id', $item->destination_id)->ordered()->limit(3)->get(),
         ]);
     }
 
@@ -175,13 +195,13 @@ class HomeController extends Controller
     {
         $points = collect();
         foreach ([['place', Place::class, 'Quán ăn'], ['attraction', Attraction::class, 'Điểm tham quan']] as [$route, $model, $label]) {
-            foreach ($model::active()->when($route === 'place', fn ($q) => $q->withRating())->whereNotNull('lat')->whereNotNull('lng')->ordered()->limit(500)->get() as $item) {
+            foreach ($model::active()->when($route === 'place', fn ($q) => $q->withReviewCount())->whereNotNull('lat')->whereNotNull('lng')->ordered()->limit(500)->get() as $item) {
                 $points->push([
                     'type' => $route, 'label' => $label, 'title' => $item->title, 'address' => $item->address,
                     'lat' => (float) $item->lat, 'lng' => (float) $item->lng,
                     'url' => route($route, $item->slug), 'map' => $item->direction_url ?? $item->map_url,
                     'info' => $route === 'place'
-                        ? array_values(array_filter([$item->open_hours ? "Giờ mở cửa: $item->open_hours" : '', "Giá tham khảo: $item->price_text", $item->rating_text]))
+                        ? array_values(array_filter([$item->open_hours ? "Giờ mở cửa: $item->open_hours" : '', "Giá tham khảo: $item->price_text", $item->review_text]))
                         : [],
                 ]);
             }
@@ -231,15 +251,22 @@ class HomeController extends Controller
         return $item;
     }
 
+    // Lấy dư một đánh giá để biết còn "Xem thêm" hay không
+    private function latestReviews($placeIds, $before = 0)
+    {
+        return Review::active()->with('place:id,title,slug')->whereIn('place_id', $placeIds)
+            ->when($before, fn ($q) => $q->where('id', '<', $before))->orderByDesc('id')->limit(6)->get();
+    }
+
     // Món ăn tại quán, không gồm sản phẩm đặc sản (đã có trang riêng)
     private function dishes()
     {
-        return Food::active()->with(['category', 'destination'])->whereHas('category', fn ($q) => $q->where('slug', '<>', FoodCategory::SPECIALTY));
+        return Food::active()->forCard()->whereHas('category', fn ($q) => $q->where('slug', '<>', FoodCategory::SPECIALTY));
     }
 
     private function specialtyQuery()
     {
-        return Food::active()->with(['category', 'destination'])->whereHas('category', fn ($q) => $q->where('slug', FoodCategory::SPECIALTY));
+        return Food::active()->forCard()->whereHas('category', fn ($q) => $q->where('slug', FoodCategory::SPECIALTY));
     }
 
     // "16.46,107.59" => [16.46, 107.59]; sai định dạng thì bỏ qua

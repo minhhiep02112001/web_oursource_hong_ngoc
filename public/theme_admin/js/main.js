@@ -95,10 +95,6 @@ var win = $(window),
                 classes: "tablerow1",
             },
         ],
-        // external_plugins: {
-        //     moxiemanager:
-        //         window.APP_URL + "/theme_admin/plugins/moxiemanager/plugin.js",
-        // },
     },
     datatables_columns = [];
 

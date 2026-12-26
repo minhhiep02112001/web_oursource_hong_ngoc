@@ -5,6 +5,8 @@
     #modal_form .modal-content { display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
     #modal_form .modal-head { flex: none; }
     #modal_form .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    /* Thông báo hiện dưới thanh tiêu đề để không che nút Submit */
+    body.modal-open .ui-pnotify { top: 100px !important; }
     /* Thanh cuộn mảnh, nhạt */
     #modal_form .modal-body::-webkit-scrollbar { width: 6px; }
     #modal_form .modal-body::-webkit-scrollbar-track { background: transparent; }

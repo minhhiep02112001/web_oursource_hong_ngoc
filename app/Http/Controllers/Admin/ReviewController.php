@@ -7,7 +7,7 @@ use App\Models\Place;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
-// Đánh giá khách gửi từ trang quán ăn. Quản trị chỉ duyệt, ẩn hoặc xoá, không sửa lời của khách.
+// Đánh giá khách gửi từ trang quán ăn. Quản trị chỉ ẩn, hiện hoặc xoá, không sửa lời của khách.
 class ReviewController extends Controller
 {
     public function index()
@@ -17,14 +17,12 @@ class ReviewController extends Controller
 
     public function ajax_load_data(Request $request)
     {
-        return $this->dataTable($request, Review::with('place:id,title'), ['name', 'content'], ['place_id', 'rating', 'is_status'], function ($item) {
+        return $this->dataTable($request, Review::with('place:id,title'), ['name', 'content'], ['place_id', 'is_status'], function ($item) {
             return [
                 'id' => $item->id,
                 'place' => e($item->place->title ?? ''),
                 'name' => e($item->name),
-                'rating' => str_repeat('★', $item->rating) . str_repeat('☆', 5 - $item->rating),
                 'content' => e(\Str::limit($item->content, 120)),
-                'status_text' => Review::STATUS[$item->is_status] ?? '',
                 'is_status' => $item->is_status,
                 'created_at' => format_date($item->created_at),
             ];

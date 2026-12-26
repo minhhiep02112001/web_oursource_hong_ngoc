@@ -21,6 +21,12 @@ class Food extends FoodMapModel
         return $this->belongsTo(FoodCategory::class, 'category_id');
     }
 
+    // Mọi thứ thẻ món ăn cần hiển thị, gồm số cơ sở đang bán
+    public function scopeForCard($query)
+    {
+        return $query->with(['category', 'destination'])->withCount(['places' => fn ($q) => $q->active()]);
+    }
+
     public function places()
     {
         return $this->belongsToMany(Place::class, 'st_food_place', 'food_id', 'place_id');

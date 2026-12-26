@@ -1,6 +1,6 @@
 # docs-AI: tài liệu dự án web_hong_ngoc
 
-Food Map: website quảng bá du lịch và món ngon theo từng điểm đến. Laravel 9 (PHP 8), Blade, MySQL. Trang quản trị dùng AdminLTE, jQuery, DataTables. **Không** dùng Vue hay React.
+FOOD MAP HUẾ: nền tảng tìm quán ăn và khám phá ẩm thực Huế (chỉ Huế). Yêu cầu gốc: [features/01-food-map.md](features/01-food-map.md). Laravel 9 (PHP 8), Blade, MySQL. Trang quản trị dùng AdminLTE, jQuery, DataTables. **Không** dùng Vue hay React.
 
 ## Đọc theo thứ tự
 1. File này.
@@ -32,7 +32,7 @@ Food Map: website quảng bá du lịch và món ngon theo từng điểm đến
 | CSS, JS trang ngoài | `public/assets/` |
 | CSS, JS quản trị | `public/theme_admin/` |
 
-Code của web bán hàng cũ đã xoá hết. Cần xem lại thì tìm trong lịch sử git (commit `b3ef7995`), không khôi phục vào dự án.
+Code của web bán hàng cũ đã xoá hết, không khôi phục vào dự án.
 
 ## Nguyên tắc chung
 - Đọc code cùng loại trước khi viết, làm theo cách đang có.

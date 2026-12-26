@@ -9,6 +9,6 @@
    <li>🕒 {{ $place->open_hours ?: 'Giờ mở cửa đang cập nhật' }}</li>
    <li>💰 {{ $place->price_text }}</li>
   </ul>
-  <div class="food-meta"><span class="{{ $place->reviews_count ? 'stars' : '' }}">{{ $place->rating_text }}</span><a class="direction" href="{{ $place->direction_url }}" target="_blank" rel="noopener">Chỉ đường ↗</a></div>
+  <div class="food-meta"><a class="direction" style="color:inherit" href="{{ route('place', $place->slug) }}#danh-gia">{{ $place->review_text }}</a><a class="direction" href="{{ $place->direction_url }}" target="_blank" rel="noopener">Chỉ đường ↗</a></div>
  </div>
 </div>

@@ -75,6 +75,23 @@ document.querySelectorAll('[data-nearby]').forEach(button => button.addEventList
         { timeout: 10000, maximumAge: 300000 }
     );
 }));
+// Nút "Xem thêm đánh giá": tải 5 đánh giá cũ hơn đánh giá cuối đang hiện
+document.querySelectorAll('[data-more]').forEach(button => button.addEventListener('click', async () => {
+    const list = button.parentElement.querySelector('.review-list'), url = new URL(button.dataset.more);
+    url.searchParams.set('truoc', list.lastElementChild.dataset.id);
+    button.disabled = true;
+    try {
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(response.status);
+        const data = await response.json();
+        list.insertAdjacentHTML('beforeend', data.html);
+        button.hidden = !data.more;
+        button.textContent = 'Xem thêm đánh giá';
+    } catch (e) {
+        button.textContent = 'Chưa tải được, bấm để thử lại';
+    }
+    button.disabled = false;
+}));
 // Bấm Quay lại từ trang kết quả thì nút phải dùng lại được
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 </script>
