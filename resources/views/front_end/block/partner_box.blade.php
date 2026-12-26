@@ -1,0 +1,1 @@
+<div class="partner-box"><b>Đối tác nhận được</b><div>✦ Giới thiệu quán và món ăn nổi bật</div><div>✦ Tiếp cận khách du lịch mới</div><div>✦ Nội dung hình ảnh và video quảng bá</div><div>✦ Kết nối qua mã QR và bản đồ số</div></div>
